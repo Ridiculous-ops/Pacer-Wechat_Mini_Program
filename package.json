@@ -1,0 +1,13 @@
+{
+  "name": "pacer-miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "步调 Pacer 微信小程序",
+  "scripts": {
+    "sync:mini": "node scripts/sync-mini.cjs",
+    "sync:all": "node scripts/sync-all.cjs",
+    "check:sync": "node scripts/sync-mini.cjs --check",
+    "check:mini": "node scripts/verify-mini.cjs",
+    "test:all": "node packages/core/check.cjs && npm run check:sync && npm run check:mini && npm --prefix website test && npm --prefix apps/mobile test"
+  }
+}
