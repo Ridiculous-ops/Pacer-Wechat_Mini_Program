@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const {model,records,health,companion}=require('./');
+const {onboarding}=require('./');
+assert.equal(onboarding.needed(model.emptyState()),true);
+assert.equal(onboarding.needed({...model.emptyState(),logs:[{id:'old'}]}),false);
+assert.equal(onboarding.needed({...model.emptyState(),bodyPromptDismissed:true}),false);
+const introInput={...onboarding.draft(),height:'172',weight:'65.5',shape:'slim',goal:'增强体能'};
+const intro=onboarding.finish(model.emptyState(),introInput,'2026-11-14');
+assert.equal(intro.state.bodyProfile.measurements.height,172);
+assert.equal(intro.state.goal,'增强体能');assert.equal(onboarding.needed(intro.state),false);
+assert.ok(onboarding.finish(model.emptyState(),{...introInput,height:'bad'},'2026-11-14').error);
+const skipped=onboarding.finish(model.emptyState(),{...introInput,height:'bad'},'2026-11-14',true).state;
+assert.equal(skipped.bodyProfile,undefined);assert.equal(onboarding.needed(skipped),false);
+assert.ok(onboarding.finish(model.emptyState(),onboarding.draft(),'2026-11-14').state);
+const today='2026-11-14';
+const input={id:'a',date:today,sport:'strength',minutes:'30',feeling:'刚刚好',discomfort:'无',trainingPart:'upper'};
+const saved=records.save(model.emptyState(),input,today);
+assert.equal(saved.state.logs.length,1);
+assert.equal(companion.view(saved.state,today).body.upper,1);
+assert.ok(records.save(saved.state,{...input,id:'b'},today).error);
+assert.ok(records.save(saved.state,{...input,feeling:''},today).error);
+assert.ok(records.save(saved.state,{...input,date:'2026-11-15'},today).error);
+assert.ok(records.save(saved.state,{...input,minutes:'300.1'},today).error);
+assert.equal(records.save(saved.state,{...input,minutes:'20'},today).state.logs.length,1);
+const raw={provider:'healthkit',origin:'watch',externalId:'w1',sport:'run',start:'2026-11-13T10:00:00Z',end:'2026-11-13T10:30:00Z'};
+const now=Date.parse('2026-11-14T12:00:00Z');
+const pending=health.stage([], [raw,raw],[],now);
+assert.equal(pending.length,1);assert.equal(pending[0].minutes,30);
+const second=health.stage(pending,[{...raw,provider:'health-connect',externalId:'copy'}],[],now);
+assert.equal(second.length,2);assert.equal(second[1].possibleDuplicate,true);
+const draft=health.toDraft(pending[0]);
+assert.equal(draft.feeling,'');assert.equal(draft.discomfort,'');
+assert.ok(records.save(saved.state,draft,today).error);
+assert.equal(health.stage([], [raw], [{...draft}],now).length,0);
+assert.equal(health.normalize({...raw,end:raw.start},now),null);
+assert.equal(health.normalize({...raw,end:'2026-11-15T00:00:00Z'},now),null);
+assert.equal(health.normalize({...raw,sport:'unknown'},now),null);
+// Exercise mobile storage with a fake adapter: serialize rapid writes, preserve failed state.
+const source=fs.readFileSync(require.resolve('../../apps/mobile/src/storage.js'),'utf8')
+  .replace("import AsyncStorage from '@react-native-async-storage/async-storage';",'const AsyncStorage = null;')
+  .replace('export function createStore','function createStore');
+const context={require:()=>require('./'),Promise};vm.createContext(context);vm.runInContext(source+'\nthis.createStore=createStore;',context);
+(async()=>{
+ let content=null,fail=false;
+ const store=context.createStore({getItem:async()=>content,setItem:async(k,v)=>{if(fail)throw Error('full');content=v;}});
+ await assert.rejects(store.update(x=>x));await store.load();
+ await Promise.all([store.update(x=>({...x,goal:'养成习惯'})),store.update(x=>({...x,preference:'温和一点'}))]);
+ assert.equal(JSON.parse(content).goal,'养成习惯');assert.equal(JSON.parse(content).preference,'温和一点');
+ fail=true;await assert.rejects(store.update(x=>({...x,goal:'bad'})));fail=false;
+ const next=await store.update(x=>x);assert.equal(next.goal,'养成习惯');
+ console.log('Shared record validation, health staging/deduplication, mobile storage tests passed');
+})().catch(e=>{console.error(e);process.exitCode=1;});
