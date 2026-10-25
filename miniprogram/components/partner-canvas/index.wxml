@@ -1,0 +1,6 @@
+<view class="canvas-stage mood-{{mood}}" style="width: {{width}}px; height: {{height}}px;">
+  <view class="aura aura-{{traitColor}}"></view>
+  <view wx:if="{{hasRing}}" class="memory-ring"></view>
+  <view class="ground-shadow"></view>
+  <canvas type="2d" id="partnerCanvas" class="partner-canvas" style="width: {{width}}px; height: {{height}}px;"></canvas>
+</view>

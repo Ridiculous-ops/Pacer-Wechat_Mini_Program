@@ -1,0 +1,56 @@
+.canvas-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.aura {
+  position: absolute;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: 0.24;
+  transition: opacity 0.3s ease;
+}
+
+.aura-lime { background: #BEF264; }
+.aura-orange { background: #FB923C; }
+.aura-lavender { background: #C4B5FD; }
+.aura-blue { background: #60A5FA; }
+.aura-pink { background: #F472B6; }
+.aura-cream { background: #FDE68A; }
+
+.mood-rest .aura {
+  opacity: 0.14;
+}
+
+.mood-soft .aura {
+  opacity: 0.18;
+}
+
+.memory-ring {
+  position: absolute;
+  bottom: 14rpx;
+  width: 68%;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(190, 242, 100, 0.5);
+  box-shadow: 0 0 24rpx rgba(190, 242, 100, 0.25);
+}
+
+.ground-shadow {
+  position: absolute;
+  bottom: 18rpx;
+  width: 48%;
+  height: 22rpx;
+  border-radius: 50%;
+  background: rgba(2, 6, 23, 0.65);
+}
+
+.partner-canvas {
+  position: relative;
+  z-index: 2;
+}
