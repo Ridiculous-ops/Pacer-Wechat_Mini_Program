@@ -1,0 +1,159 @@
+<view class="page-wrap">
+  <view class="card">
+    <text class="section-title">搭子轮廓与日常节奏</text>
+    <text class="muted intro-desc">调整轮廓、参考围度或建议节奏，不会清空已有运动记录。</text>
+
+    <view class="preview-box">
+      <partner-canvas
+        avatar="{{previewAvatar}}"
+        mood="{{mood}}"
+        trait-color="{{traitColor}}"
+        has-ring="{{hasRing}}"
+        width="{{190}}"
+        height="{{210}}"
+      />
+    </view>
+
+    <text class="field-label">基础轮廓</text>
+    <view class="shape-row">
+      <view
+        wx:for="{{shapes}}"
+        wx:key="id"
+        class="shape-chip {{draft.shape === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectShape"
+      >
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="block-mt">
+      <text class="field-label">运动方向</text>
+      <view class="shape-row">
+        <view
+          wx:for="{{goals}}"
+          wx:key="*this"
+          class="shape-chip {{goal === item ? 'active' : ''}}"
+          data-goal="{{item}}"
+          bindtap="selectGoal"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="block-mt">
+      <text class="field-label">推荐节奏偏好</text>
+      <view class="shape-row">
+        <view
+          wx:for="{{preferences}}"
+          wx:key="id"
+          class="shape-chip {{preference === item.id ? 'active' : ''}}"
+          data-pref="{{item.id}}"
+          bindtap="selectPref"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="block-mt">
+      <text class="field-label">比例微调</text>
+      <view wx:for="{{adjustments}}" wx:key="id" class="slider-row">
+        <view class="row-between">
+          <text class="subtle">{{item.name}}</text>
+          <text class="muted">{{draft.adjustments[item.id] > 0 ? '+' + draft.adjustments[item.id] : draft.adjustments[item.id]}}%</text>
+        </view>
+        <slider
+          min="-15"
+          max="15"
+          step="1"
+          value="{{draft.adjustments[item.id]}}"
+          activeColor="#BEF264"
+          backgroundColor="#334155"
+          block-size="18"
+          data-id="{{item.id}}"
+          bindchange="onSliderChange"
+          bindchanging="onSliderChange"
+        />
+      </view>
+    </view>
+
+    <view class="block-mt">
+      <text class="field-label">参考围度（可选）</text>
+      <view class="measure-list">
+        <view wx:for="{{fields}}" wx:key="id" class="measure-item">
+          <view class="row-between">
+            <text class="subtle">{{item.name}}（{{item.unit}}）</text>
+            <input
+              class="measure-input"
+              type="digit"
+              placeholder="留空"
+              value="{{draft[item.id]}}"
+              data-id="{{item.id}}"
+              bindinput="onFieldInput"
+            />
+          </view>
+          <text class="muted measure-hint">{{item.hint}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{errorMsg}}" class="error-box">
+      <text>{{errorMsg}}</text>
+    </view>
+
+    <button class="btn-primary submit-btn" bindtap="onSave">保存设置</button>
+  </view>
+
+  <view class="card">
+    <view class="row-between">
+      <text class="section-title">云端账号与数据保存</text>
+      <text class="pill">{{cloudUser ? '已登录' : '本地模式'}}</text>
+    </view>
+    <text class="muted intro-desc">支持跨网页、App、小程序统一账号同步记录与 AI 对话历史。</text>
+
+    <view class="block-mt">
+      <text class="field-label">云服务地址</text>
+      <input
+        class="cloud-input"
+        value="{{cloudBaseUrl}}"
+        placeholder="http://localhost:3456"
+        bindinput="onBaseUrlInput"
+      />
+    </view>
+
+    <view wx:if="{{cloudUser}}" class="block-mt">
+      <view class="card-soft">
+        <text class="subtle">当前账号：{{cloudUser.nickname}}（{{cloudUser.username}}）</text>
+        <text wx:if="{{syncInfo}}" class="muted" style="display:block; margin-top: 6rpx;">{{syncInfo}}</text>
+      </view>
+      <view class="cloud-actions">
+        <button class="btn-primary flex-1" bindtap="onSyncNow">立即云端同步</button>
+        <button class="btn-secondary flex-1" bindtap="onLogout">退出登录</button>
+      </view>
+    </view>
+
+    <view wx:else class="block-mt">
+      <button class="btn-secondary" style="width: 100%; margin-bottom: 18rpx;" bindtap="onWeChatLogin">微信一键登录</button>
+
+      <view class="shape-row" style="margin-bottom: 14rpx;">
+        <view class="shape-chip {{authMode === 'login' ? 'active' : ''}}" data-mode="login" bindtap="switchAuthMode">
+          <text>账号登录</text>
+        </view>
+        <view class="shape-chip {{authMode === 'register' ? 'active' : ''}}" data-mode="register" bindtap="switchAuthMode">
+          <text>注册新账号</text>
+        </view>
+      </view>
+
+      <input class="cloud-input" value="{{authUsername}}" placeholder="账号（3–32位字母/数字）" bindinput="onAuthUserInput" />
+      <input wx:if="{{authMode === 'register'}}" class="cloud-input mt-12" value="{{authNickname}}" placeholder="昵称（可选）" bindinput="onAuthNickInput" />
+      <input class="cloud-input mt-12" password value="{{authPassword}}" placeholder="密码（至少 6 位）" bindinput="onAuthPassInput" />
+
+      <view wx:if="{{authError}}" class="error-box"><text>{{authError}}</text></view>
+      <button class="btn-primary submit-btn" bindtap="onAuthSubmit">
+        {{authMode === 'login' ? '登录并同步云端' : '注册并开启云端同步'}}
+      </button>
+    </view>
+  </view>
+</view>

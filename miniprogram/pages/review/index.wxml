@@ -1,0 +1,104 @@
+<view class="page-wrap">
+  <view class="card">
+    <view class="row-between mb-12">
+      <text class="section-title">这一周</text>
+      <text class="pill">{{view.week.label}}</text>
+    </view>
+    <text class="week-title">{{view.week.title}}</text>
+    <text class="subtle week-line">{{view.week.evidence}}</text>
+    <text class="muted week-line">{{view.week.response}}</text>
+
+    <view class="stat-row">
+      <view class="card-soft stat-box">
+        <text class="stat-num accent-lime">{{view.week.days}}</text>
+        <text class="muted">运动天数</text>
+      </view>
+      <view class="card-soft stat-box">
+        <text class="stat-num">{{view.week.rests}}</text>
+        <text class="muted">主动休息</text>
+      </view>
+      <view class="card-soft stat-box">
+        <text class="stat-num accent-orange">{{view.week.hardDays}}</text>
+        <text class="muted">吃力/不适</text>
+      </view>
+    </view>
+
+    <view wx:if="{{view.week.traits.length}}" class="trait-row">
+      <text wx:for="{{view.week.traits}}" wx:key="id" class="pill bg-{{item.color}}">
+        {{item.mark}} {{item.name}} {{item.days}} 天
+      </text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row-between mb-16">
+      <text class="section-title">和之前的搭子比一比</text>
+      <view class="toggle-group">
+        <text
+          class="toggle-chip {{compareBase === 'previous' ? 'active' : ''}}"
+          data-base="previous"
+          bindtap="switchBase"
+        >上周</text>
+        <text
+          class="toggle-chip {{compareBase === 'initial' ? 'active' : ''}}"
+          data-base="initial"
+          bindtap="switchBase"
+        >最初</text>
+      </view>
+    </view>
+
+    <view class="compare-grid">
+      <view class="compare-col">
+        <partner-canvas
+          avatar="{{compareAvatar}}"
+          mood="steady"
+          trait-color="cream"
+          width="{{140}}"
+          height="{{170}}"
+        />
+        <text class="muted compare-cap">{{compareBase === 'previous' ? '上周末' : '初见时'}}</text>
+        <text class="muted compare-desc">{{compareDesc}}</text>
+      </view>
+      <view class="compare-col">
+        <partner-canvas
+          avatar="{{view.body.avatar}}"
+          mood="{{view.mood}}"
+          trait-color="{{view.trait.color}}"
+          has-ring="{{view.hasRing}}"
+          width="{{140}}"
+          height="{{170}}"
+        />
+        <text class="accent-lime compare-cap">现在</text>
+        <text class="subtle compare-desc">{{view.body.description}}</text>
+      </view>
+    </view>
+
+    <view class="card-soft summary-box">
+      <text class="subtle">{{view.growthSummary}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row-between mb-16">
+      <text class="section-title">往期周回顾</text>
+      <text class="muted">最近 {{view.archive.length}} 周</text>
+    </view>
+
+    <view wx:if="{{!view.archive.length}}" class="empty-box">
+      <text class="muted">下周回来，就能看到第一份往期对比。</text>
+    </view>
+
+    <view wx:else class="archive-list">
+      <view wx:for="{{view.archive}}" wx:key="start" class="card-soft archive-item">
+        <view class="row-between">
+          <text class="archive-label">{{item.label}}</text>
+          <text class="muted">运动 {{item.days}} 天 · 休息 {{item.rests}} 天</text>
+        </view>
+        <text class="archive-title">{{item.title}}</text>
+        <text class="subtle">{{item.evidence}}</text>
+        <text class="muted">{{item.response}}</text>
+        <text class="muted">{{item.body.description}}</text>
+      </view>
+    </view>
+  </view>
+</view>

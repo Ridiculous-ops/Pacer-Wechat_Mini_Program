@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "初见 · 搭子",
+  "usingComponents": {
+    "partner-canvas": "/components/partner-canvas/index"
+  },
+  "componentPlaceholder": {
+    "partner-canvas": "view"
+  }
+}

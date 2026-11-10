@@ -1,0 +1,97 @@
+.intro-desc {
+  display: block;
+  margin-top: 8rpx;
+}
+
+.preview-box {
+  min-height: 224px;
+  padding: 20rpx 0 8rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.field-label {
+  display: block;
+  font-size: 24rpx;
+  color: #94A3B8;
+  margin-bottom: 12rpx;
+}
+
+.block-mt {
+  margin-top: 24rpx;
+}
+
+.shape-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.shape-chip {
+  flex: 1;
+  min-width: 180rpx;
+  text-align: center;
+  padding: 16rpx 14rpx;
+  border-radius: 16rpx;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1rpx solid rgba(148, 163, 184, 0.18);
+  color: #CBD5E1;
+  font-size: 25rpx;
+}
+
+.shape-chip.active {
+  background: rgba(190, 242, 100, 0.16);
+  border-color: rgba(190, 242, 100, 0.55);
+  color: #BEF264;
+  font-weight: 600;
+}
+
+.slider-row {
+  margin-top: 10rpx;
+}
+
+.measure-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+
+.measure-item {
+  padding: 16rpx;
+  border-radius: 16rpx;
+  background: rgba(30, 41, 59, 0.55);
+}
+
+.measure-input {
+  width: 180rpx;
+  height: 60rpx;
+  text-align: right;
+  padding: 0 16rpx;
+  border-radius: 12rpx;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1rpx solid rgba(148, 163, 184, 0.2);
+  color: #F8FAFC;
+}
+
+.measure-hint {
+  display: block;
+  font-size: 21rpx;
+  margin-top: 8rpx;
+}
+
+.error-box {
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 14rpx;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1rpx solid rgba(248, 113, 113, 0.35);
+  color: #FCA5A5;
+  font-size: 25rpx;
+}
+
+.submit-btn {
+  margin-top: 28rpx;
+  width: 100%;
+}

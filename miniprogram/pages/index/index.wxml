@@ -1,0 +1,134 @@
+<view class="page-wrap">
+  <view wx:if="{{returningNotice}}" class="card-soft notice-banner row-between" bindtap="dismissReturning">
+    <text class="subtle">好久不见。之前的训练记忆和体型都还在。</text>
+    <text class="muted">知道了</text>
+  </view>
+
+  <view wx:if="{{view.unread}}" class="card-soft unread-banner row-between" bindtap="goReview">
+    <view class="row-center gap-12">
+      <text class="accent-lime">●</text>
+      <text class="subtle">上周回顾已准备好，和上周的搭子比一比</text>
+    </view>
+    <text class="accent-lime">查看 ›</text>
+  </view>
+
+  <view wx:if="{{proactive && !view.quiet}}" class="card-soft unread-banner" bindtap="goCoach">
+    <view class="row-between">
+      <text class="accent-lime" style="font-weight: 600;">{{proactive.title}}</text>
+      <text class="accent-lime">问教练 / 开练 ›</text>
+    </view>
+    <text class="subtle" style="display:block; margin-top: 6rpx;">{{proactive.message}}</text>
+  </view>
+
+  <view class="card hero-card">
+    <view class="row-between">
+      <view class="row-center gap-12">
+        <text class="section-title">{{view.name}}</text>
+        <text class="pill">{{view.stage}}</text>
+      </view>
+      <view class="pill bg-{{view.trait.color}}">
+        <text>{{view.trait.mark}} {{view.trait.pattern}}</text>
+      </view>
+    </view>
+
+    <view class="stage-box">
+      <partner-canvas
+        avatar="{{view.body.avatar}}"
+        mood="{{view.mood}}"
+        trait-color="{{view.trait.color}}"
+        has-ring="{{view.hasRing}}"
+        pose="{{view.body.pose}}"
+        width="{{230}}"
+        height="{{245}}"
+      />
+      <view class="pose-tag">
+        <text class="muted">{{view.body.movement}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{!view.quiet}}" class="speech-box">
+      <text class="speech-text">{{view.message}}</text>
+      <text class="muted speech-sub">{{view.body.description}}</text>
+    </view>
+    <view wx:else class="speech-box">
+      <text class="muted">安静模式开启中 · {{view.body.description}}</text>
+    </view>
+
+    <view class="action-grid">
+      <button class="btn-primary action-main" bindtap="goLog">记一次运动</button>
+      <button class="btn-secondary action-sub" bindtap="onToggleRest">
+        {{view.rest ? '取消今日休息' : '今日歇一歇'}}
+      </button>
+    </view>
+
+    <view class="row-between util-row">
+      <view class="util-link" bindtap="goProfile">
+        <text class="muted">{{cloudLabel}} ›</text>
+      </view>
+      <view class="util-link" bindtap="onToggleQuiet">
+        <text class="muted">{{view.quiet ? '开启伙伴话语' : '切换安静模式'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!view.quiet && !view.rest && suggestions.length}}" class="card">
+    <view class="row-between mb-16">
+      <text class="section-title">顺着你的节奏</text>
+      <text class="muted">点击可快速填入记录</text>
+    </view>
+    <view class="suggest-list">
+      <view
+        wx:for="{{suggestions}}"
+        wx:key="title"
+        class="card-soft suggest-item row-between"
+        data-sport="{{item.sport}}"
+        data-minutes="{{item.minutes}}"
+        bindtap="applySuggestion"
+      >
+        <view>
+          <view class="row-center gap-12">
+            <text class="accent-{{item.sportObj.color}}">{{item.sportObj.mark}}</text>
+            <text class="suggest-title">{{item.title}}</text>
+          </view>
+          <text class="muted">{{item.sportObj.name}} · 约 {{item.minutes}} 分钟</text>
+        </view>
+        <text class="pill bg-{{item.sportObj.color}}">去记录</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row-between mb-16">
+      <text class="section-title">近 7 天节拍</text>
+      <text class="muted">本周已运动 {{view.week.days}} 天 · 休息 {{view.week.rests}} 天</text>
+    </view>
+    <view class="week-bars">
+      <view wx:for="{{sevenDays}}" wx:key="date" class="bar-col">
+        <text class="bar-min muted">{{item.minutes ? item.minutes : ''}}</text>
+        <view class="bar-track">
+          <view class="bar-fill {{item.minutes ? 'active' : ''}}" style="height: {{item.barHeight}}%;"></view>
+        </view>
+        <text class="bar-day {{item.isToday ? 'accent-lime' : 'muted'}}">{{item.weekday}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row-between mb-16">
+      <text class="section-title">搭子成长维度</text>
+      <text class="muted">时长不买成长 · 靠真实天数累积</text>
+    </view>
+    <view class="dim-grid">
+      <view wx:for="{{view.body.dimensions}}" wx:key="id" class="card-soft dim-item">
+        <view class="row-between">
+          <text class="dim-name">{{item.name}}</text>
+          <text class="muted">Lv.{{item.tier}}</text>
+        </view>
+        <text class="dim-label">{{item.label}}</text>
+        <view class="tier-dots">
+          <view wx:for="{{[1,2,3,4]}}" wx:for-item="step" wx:key="*this" class="tier-dot {{item.tier >= step ? 'on' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

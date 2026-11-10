@@ -1,0 +1,98 @@
+<view class="page-wrap">
+  <view class="card">
+    <view class="row-between">
+      <text class="section-title">捏一个初始轮廓</text>
+      <text class="muted" bindtap="onSkip">跳过，先开始</text>
+    </view>
+    <text class="muted intro-desc">只用于画面比例参考，不算体脂、不做健康打分。之后随时可以改。</text>
+
+    <view class="preview-box">
+      <partner-canvas
+        avatar="{{previewAvatar}}"
+        mood="steady"
+        trait-color="lime"
+        width="{{190}}"
+        height="{{210}}"
+      />
+    </view>
+
+    <text class="field-label">基础轮廓</text>
+    <view class="shape-row">
+      <view
+        wx:for="{{shapes}}"
+        wx:key="id"
+        class="shape-chip {{draft.shape === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="selectShape"
+      >
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="block-mt">
+      <text class="field-label">最近想往哪个方向走（可选）</text>
+      <view class="shape-row">
+        <view
+          wx:for="{{goals}}"
+          wx:key="*this"
+          class="shape-chip {{draft.goal === item ? 'active' : ''}}"
+          data-goal="{{item}}"
+          bindtap="selectGoal"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="block-mt">
+      <text class="field-label">比例微调（可选）</text>
+      <view wx:for="{{adjustments}}" wx:key="id" class="slider-row">
+        <view class="row-between">
+          <text class="subtle">{{item.name}}</text>
+          <text class="muted">{{draft.adjustments[item.id] > 0 ? '+' + draft.adjustments[item.id] : draft.adjustments[item.id]}}%</text>
+        </view>
+        <slider
+          min="-15"
+          max="15"
+          step="1"
+          value="{{draft.adjustments[item.id]}}"
+          activeColor="#BEF264"
+          backgroundColor="#334155"
+          block-size="18"
+          data-id="{{item.id}}"
+          bindchange="onSliderChange"
+          bindchanging="onSliderChange"
+        />
+      </view>
+    </view>
+
+    <view class="block-mt">
+      <view class="row-between" bindtap="toggleMeasures">
+        <text class="field-label">身体参考尺寸（全部可选）</text>
+        <text class="accent-lime">{{showMeasures ? '收起' : '展开填写'}}</text>
+      </view>
+      <view wx:if="{{showMeasures}}" class="measure-list">
+        <view wx:for="{{fields}}" wx:key="id" class="measure-item">
+          <view class="row-between">
+            <text class="subtle">{{item.name}}（{{item.unit}}）</text>
+            <input
+              class="measure-input"
+              type="digit"
+              placeholder="留空"
+              value="{{draft[item.id]}}"
+              data-id="{{item.id}}"
+              bindinput="onFieldInput"
+            />
+          </view>
+          <text class="muted measure-hint">{{item.hint}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{errorMsg}}" class="error-box">
+      <text>{{errorMsg}}</text>
+    </view>
+
+    <button class="btn-primary submit-btn" bindtap="onFinish">就按这样开始</button>
+  </view>
+</view>

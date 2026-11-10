@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "步调 · 搭子",
+  "usingComponents": {
+    "partner-canvas": "/components/partner-canvas/index"
+  },
+  "componentPlaceholder": {
+    "partner-canvas": "view"
+  }
+}

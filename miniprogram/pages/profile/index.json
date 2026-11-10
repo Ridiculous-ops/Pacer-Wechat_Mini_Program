@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "体型轮廓与目标",
+  "usingComponents": {
+    "partner-canvas": "/components/partner-canvas/index"
+  },
+  "componentPlaceholder": {
+    "partner-canvas": "view"
+  }
+}
