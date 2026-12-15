@@ -1,0 +1,141 @@
+<view class="page-wrap">
+  <view class="card">
+    <view class="row-between mb-12">
+      <text class="section-title">{{session.active ? activeSportObj.mark + ' ' + activeSportObj.name + ' · 进行中' : 'AI 伴随训练'}}</text>
+      <text class="pill bg-lime">{{proactive.phase || '随时在线'}}</text>
+    </view>
+
+    <view class="stage-mini">
+      <partner-canvas
+        avatar="{{avatar}}"
+        mood="{{mood}}"
+        trait-color="{{activeSportObj.color}}"
+        has-ring="{{hasRing}}"
+        width="{{150}}"
+        height="{{165}}"
+      />
+      <text wx:if="{{session.active}}" class="timer-num">{{elapsedText}}</text>
+    </view>
+
+    <view wx:if="{{!session.active}}">
+      <text class="field-label">选择本次运动</text>
+      <view class="sport-grid">
+        <view
+          wx:for="{{sports}}"
+          wx:key="id"
+          class="sport-chip {{session.sport === item.id ? 'bg-' + item.color + ' active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="selectSport"
+        >
+          <text>{{item.mark}} {{item.name}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{session.sport === 'strength'}}" class="mt-16">
+        <text class="field-label">训练部位</text>
+        <view class="chip-row">
+          <view
+            wx:for="{{parts}}"
+            wx:key="id"
+            class="opt-pill {{session.trainingPart === item.id ? 'selected' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="selectPart"
+          >
+            <text>{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="mt-16">
+        <text class="field-label">目标时长（分钟）</text>
+        <view class="chip-row">
+          <view
+            wx:for="{{minutePresets}}"
+            wx:key="*this"
+            class="opt-pill {{session.targetMinutes === item ? 'selected' : ''}}"
+            data-min="{{item}}"
+            bindtap="selectMinutes"
+          >
+            <text>{{item}} 分钟</text>
+          </view>
+        </view>
+      </view>
+
+      <button class="btn-primary mt-20" bindtap="startSession">开始训练并唤醒 AI 教练</button>
+    </view>
+
+    <view wx:else>
+      <text class="field-label">随时告诉 AI 教练你的体感（自动调节奏）</text>
+      <view class="chip-row">
+        <view
+          wx:for="{{checkInOptions}}"
+          wx:key="*this"
+          class="opt-pill {{session.feeling === item ? 'selected' : ''}}"
+          data-val="{{item}}"
+          bindtap="onCheckIn"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+
+      <view class="action-pair mt-20">
+        <button class="btn-secondary flex-1" bindtap="togglePause">{{session.paused ? '继续计时' : '暂停'}}</button>
+        <button class="btn-primary flex-1" bindtap="finishSession">完成并记入</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{proactive}}" class="card proactive-card">
+    <text class="pro-title">{{proactive.title}}</text>
+    <text class="subtle pro-msg">{{proactive.message}}</text>
+    <button
+      wx:if="{{proactive.suggestedAction}}"
+      class="btn-primary pro-btn"
+      bindtap="adoptProactive"
+    >{{proactive.suggestedAction.label}}</button>
+  </view>
+
+  <view class="card">
+    <view class="row-between mb-12">
+      <text class="section-title">与 AI 教练对话</text>
+      <text class="muted">支持主动提示与随时提问</text>
+    </view>
+
+    <view class="chat-list">
+      <view wx:if="{{!messages.length}}" class="muted">点下方快捷问题或输入你现在的困惑，我来帮你判断节奏。</view>
+      <view wx:for="{{messages}}" wx:key="id" class="msg-item {{item.role}}">
+        <text class="msg-text">{{item.text}}</text>
+        <button
+          wx:if="{{item.action}}"
+          class="btn-primary msg-act"
+          data-idx="{{index}}"
+          bindtap="adoptMsgAction"
+        >{{item.action.label}}</button>
+      </view>
+    </view>
+
+    <view wx:if="{{quickReplies.length}}" class="quick-row">
+      <view
+        wx:for="{{quickReplies}}"
+        wx:key="*this"
+        class="quick-pill"
+        data-text="{{item}}"
+        bindtap="tapQuick"
+      >
+        <text>{{item}}</text>
+      </view>
+    </view>
+
+    <view class="chat-input-row">
+      <input
+        class="chat-input"
+        value="{{inputText}}"
+        placeholder="问动作、呼吸、配速或体感..."
+        confirm-type="send"
+        bindinput="onInput"
+        bindconfirm="onSend"
+      />
+      <button class="btn-primary send-btn" bindtap="onSend">发送</button>
+    </view>
+  </view>
+</view>

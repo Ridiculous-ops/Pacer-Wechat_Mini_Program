@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "伴随训练 & AI教练",
+  "usingComponents": {
+    "partner-canvas": "/components/partner-canvas/index"
+  },
+  "componentPlaceholder": {
+    "partner-canvas": "view"
+  }
+}
